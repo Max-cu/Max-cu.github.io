@@ -57,6 +57,19 @@ body::-webkit-scrollbar{display:none}
   --col:min(40vw,500px);
   --pad:max(32px, 3.8vw);
 }
+#scroll-cue{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:max(5%, 16px + env(safe-area-inset-bottom));
+  color:var(--deep);opacity:0;
+  filter:drop-shadow(0 1px 2px var(--pale));
+}
+#scroll-cue .wheel{animation:scroll-wheel 1.8s ease-in-out infinite}
+@keyframes scroll-wheel{
+  0%, 12%{opacity:0;transform:translateY(0)}
+  28%{opacity:1}
+  75%, 100%{opacity:0;transform:translateY(10px)}
+}
+html.still #scroll-cue .wheel{animation:none}
 #nm, #home .beat{
   position:absolute;
   left:var(--bx, var(--pad));
@@ -459,6 +472,13 @@ html.still #panel-design .dcard{
 
 <aside id="home" aria-label="Max">
   <h1 id="nm">Max</h1>
+  <svg id="scroll-cue" width="26" height="48" viewBox="0 0 26 48"
+       role="img" aria-label="Scroll down" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="1" width="20" height="31" rx="10" fill="var(--pale)" fill-opacity=".7"/>
+    <path class="wheel" d="M13 8v5" stroke-width="3"/>
+    <path d="M7 39l6 6 6-6"/>
+  </svg>
   <section id="edu" class="win beat" data-beat="edu" aria-hidden="true">
     <header class="bar"><h2>Education</h2></header>
     <div class="body">
@@ -2066,6 +2086,7 @@ void main(){
     return 1 - smoothstep((u - c) / (d - c || 1e-6));
   }
   const homeEl = document.getElementById('home');
+  const scrollCue = document.getElementById('scroll-cue');
   const nameEl = document.getElementById('nm');
   const beats = {
     edu:  document.getElementById('edu'),
@@ -2083,6 +2104,9 @@ void main(){
   }
   function syncHome(u, intro){
     const inn = intro * intro * (3 - 2 * intro);
+    const cue = gate(u, -0.05, 0, 0.005, 0.045) * inn;
+    scrollCue.style.opacity = cue.toFixed(4);
+    scrollCue.style.visibility = cue > 0.01 ? 'visible' : 'hidden';
     /* Opening name holds, then yields. A quiet signature stays from mid-scroll. */
     const hero = gate(u, -0.05, 0.00, 0.10, 0.22) * inn;
     const sign = gate(u, 0.14, 0.24, 1.2, 1.3) * inn;
